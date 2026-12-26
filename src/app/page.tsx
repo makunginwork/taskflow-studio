@@ -6,6 +6,7 @@ import {
   formatCategoryName,
   formatPortfolioTitle,
   formatReviewDisplay,
+  sanitizeDisplayText,
 } from "@/lib/brand";
 import {
   resolvePortfolioCoverUrl,
@@ -142,6 +143,7 @@ export default async function HomePage() {
   const galleryWorks: PortfolioGalleryItem[] = latestWorks.map((p) => ({
     ...p,
     title: formatPortfolioTitle(p.title),
+    description: p.description ? sanitizeDisplayText(p.description) : p.description,
     category: {
       slug: p.category.slug,
       name: formatCategoryName(p.category.slug, p.category.name),
@@ -372,21 +374,43 @@ export default async function HomePage() {
       {/* 6. Clean Closing CTA */}
       <section className="py-14 sm:py-16 px-4 sm:px-6 bg-[var(--paper)] border-t border-[var(--rule)]">
         <div className="max-w-4xl mx-auto bg-[var(--sheet)] rounded-2xl border border-[var(--rule)] p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-[var(--ink)]">
-              พร้อมเริ่มงานหรืออยากสอบถามราคาก่อนไหม?
-            </h2>
-            <p className="text-sm text-[var(--ink-muted)]">
-              ทักแชท LINE ส่งรายละเอียดและกำหนดส่งมาให้ทีมงานประเมินราคาฟรีได้เลยครับ
-            </p>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold px-6 py-3.5 rounded-lg text-sm transition shrink-0"
-          >
-            <LineIcon className="w-4 h-4" />
-            <span>ส่งโจทย์ทาง LINE</span>
-          </Link>
+          {IS_PORTFOLIO_MODE ? (
+            <>
+              <div className="space-y-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-[var(--ink)]">
+                  ทดลองใช้งานระบบติดตามสถานะออเดอร์ (Interactive Demo)
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)]">
+                  ทดสอบค้นหาสถานะงานแบบ End-to-End ด้วยรหัสสาธิต TF-DEMO01, TF-DEMO02 หรือ TF-DEMO03
+                </p>
+              </div>
+              <Link
+                href="/client?code=TF-DEMO01"
+                className="inline-flex items-center justify-center gap-2 bg-[var(--ink)] hover:opacity-90 text-white font-semibold px-6 py-3.5 rounded-lg text-sm transition shrink-0"
+              >
+                <span>เปิดหน้าติดตามสถานะ (Demo)</span>
+                <ArrowRightIcon className="w-4 h-4" />
+              </Link>
+            </>
+          ) : (
+            <>
+              <div className="space-y-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-[var(--ink)]">
+                  พร้อมเริ่มงานหรืออยากสอบถามราคาก่อนไหม?
+                </h2>
+                <p className="text-sm text-[var(--ink-muted)]">
+                  ทักแชท LINE ส่งรายละเอียดและกำหนดส่งมาให้ทีมงานประเมินราคาฟรีได้เลยครับ
+                </p>
+              </div>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold px-6 py-3.5 rounded-lg text-sm transition shrink-0"
+              >
+                <LineIcon className="w-4 h-4" />
+                <span>ส่งบรีฟงานทาง LINE</span>
+              </Link>
+            </>
+          )}
         </div>
       </section>
 
