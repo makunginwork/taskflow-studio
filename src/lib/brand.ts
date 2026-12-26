@@ -1,9 +1,17 @@
+export const IS_PORTFOLIO_MODE =
+  process.env.NEXT_PUBLIC_PORTFOLIO_MODE === "true";
+
 export const BRAND = {
   name: "TaskFlow Studio",
   slug: "taskflow-studio",
-  tagline: "สตูดิโอจัดการเอกสารธุรกิจ วิเคราะห์ข้อมูลสถิติ และออกแบบสไลด์นำเสนอ",
+  tagline: IS_PORTFOLIO_MODE
+    ? "Full-Stack Client Order Tracking & Admin Operations Platform (Demo)"
+    : "สตูดิโอจัดการเอกสารธุรกิจ วิเคราะห์ข้อมูลสถิติ และออกแบบสไลด์นำเสนอ",
   siteUrl: (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://home-work-shop.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (IS_PORTFOLIO_MODE
+      ? "https://taskflow-studio.vercel.app"
+      : "https://home-work-shop.vercel.app")
   ).replace(/\/$/, ""),
   lineUrl: "https://lin.ee/SX2Ndnk",
   hours: "ทุกวัน 09:00 – 22:00 น.",
@@ -18,19 +26,30 @@ const CATEGORY_DISPLAY_NAMES: Record<string, string> = {
   presentation: "ออกแบบสไลด์ Canva & PowerPoint",
   engineering: "โมเดลคำนวณและวิศวกรรม",
   law: "สรุปกฎหมายธุรกิจและการบัญชี",
-  assignments: "วิเคราะห์โจทย์และสรุปข้อมูลเฉพาะทาง",
+  assignments: "สรุปข้อมูลธุรกิจและคู่มือปฏิบัติงาน (SOP)",
 };
 
+export function sanitizeDisplayText(text: string): string {
+  return text.replace(/วิเคราห์/g, "วิเคราะห์");
+}
+
 export function formatCategoryName(slug: string, rawName: string): string {
-  return CATEGORY_DISPLAY_NAMES[slug] || rawName;
+  return sanitizeDisplayText(CATEGORY_DISPLAY_NAMES[slug] || rawName);
 }
 
 export function formatPortfolioTitle(title: string): string {
-  const cleaned = title.trim().replace(/^\[[^\]]+\]\s*/, "").trim();
-  if (cleaned === "การบัญชีการเงิน") {
-    return "รายงานวิเคราะห์งบการเงินและอัตราส่วนทางการเงิน (ข้อมูล ก.ล.ต.)";
+  const cleaned = sanitizeDisplayText(title)
+    .trim()
+    .replace(/^\[[^\]]+\]\s*/, "")
+    .trim();
+  if (
+    cleaned === "การบัญชีการเงิน" ||
+    (IS_PORTFOLIO_MODE &&
+      (cleaned.includes("บมจ.") || cleaned.includes("เทียบคู่แข่ง")))
+  ) {
+    return "แดชบอร์ดสรุปงบการเงินและดัชนีชี้วัด KPI สำหรับธุรกิจ SME";
   }
-  return cleaned || title;
+  return cleaned || sanitizeDisplayText(title);
 }
 
 export function formatReviewDisplay(authorName: string, comment: string): {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND } from "@/lib/brand";
+import { BRAND, IS_PORTFOLIO_MODE } from "@/lib/brand";
 import { ClockIcon, LineIcon, ShieldCheckIcon } from "@/components/Icons";
 
 export default function Footer() {
@@ -62,19 +62,38 @@ export default function Footer() {
 
           {/* Direct Contact */}
           <div className="md:col-span-4 space-y-3">
-            <h3 className="text-xs font-semibold text-[var(--ink)]">
-              สอบถามและประเมินราคาฟรี
-            </h3>
-            <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-              ส่งรายละเอียดงานและกำหนดส่งผ่าน LINE OA เพื่อรับการประเมินราคาก่อนเริ่มงาน ไม่มีค่าใช้จ่ายล่วงหน้า
-            </p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition"
-            >
-              <LineIcon className="w-4 h-4" />
-              <span>ทักแชท LINE OA</span>
-            </Link>
+            {IS_PORTFOLIO_MODE ? (
+              <>
+                <h3 className="text-xs font-semibold text-[var(--ink)]">
+                  โหมดสาธิตระบบ (Portfolio Demo)
+                </h3>
+                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                  พัฒนาด้วย Next.js 16, React 19, Neon PostgreSQL (Prisma ORM) และ JWT HttpOnly Cookies สามารถทดลองค้นหาสถานะงานด้วยรหัส TF-DEMO01
+                </p>
+                <Link
+                  href="/client?code=TF-DEMO01"
+                  className="inline-flex items-center justify-center gap-2 bg-[var(--ink)] hover:opacity-90 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition"
+                >
+                  <span>เปิดระบบติดตามสถานะงาน (Demo)</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <h3 className="text-xs font-semibold text-[var(--ink)]">
+                  สอบถามและประเมินราคาฟรี
+                </h3>
+                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+                  ส่งรายละเอียดงานและกำหนดส่งผ่าน LINE OA เพื่อรับการประเมินราคาก่อนเริ่มงาน ไม่มีค่าใช้จ่ายล่วงหน้า
+                </p>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition"
+                >
+                  <LineIcon className="w-4 h-4" />
+                  <span>ทักแชท LINE OA</span>
+                </Link>
+              </>
+            )}
           </div>
         </div>
 

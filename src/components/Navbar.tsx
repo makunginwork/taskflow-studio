@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BRAND } from "@/lib/brand";
+import { BRAND, IS_PORTFOLIO_MODE } from "@/lib/brand";
 import { CloseIcon, LineIcon, MenuIcon } from "@/components/Icons";
 
 const navLinks = [
@@ -61,16 +61,25 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right: Unmistakable LINE CTA + Mobile Toggle */}
+        {/* Right: CTA + Mobile Toggle */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white text-xs sm:text-sm font-semibold h-10 px-4 rounded-lg transition shadow-xs"
-          >
-            <LineIcon className="w-4 h-4" />
-            <span className="hidden sm:inline">ติดต่องานทาง LINE</span>
-            <span className="sm:hidden">ทัก LINE</span>
-          </Link>
+          {IS_PORTFOLIO_MODE ? (
+            <Link
+              href="/client?code=TF-DEMO01"
+              className="inline-flex items-center gap-2 bg-[var(--ink)] hover:opacity-90 text-white text-xs sm:text-sm font-semibold h-10 px-4 rounded-lg transition shadow-xs"
+            >
+              <span>ทดลองเช็คสถานะ (Demo)</span>
+            </Link>
+          ) : (
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white text-xs sm:text-sm font-semibold h-10 px-4 rounded-lg transition shadow-xs"
+            >
+              <LineIcon className="w-4 h-4" />
+              <span className="hidden sm:inline">ติดต่องานทาง LINE</span>
+              <span className="sm:hidden">ทัก LINE</span>
+            </Link>
+          )}
 
           <button
             type="button"
@@ -110,14 +119,24 @@ export default function Navbar() {
               );
             })}
           </div>
-          <Link
-            href="/contact"
-            onClick={() => setMobileOpen(false)}
-            className="mt-3 flex items-center justify-center gap-2 w-full bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold py-2.5 rounded-lg text-sm transition"
-          >
-            <LineIcon className="w-4 h-4" />
-            <span>ส่งโจทย์ประเมินราคาฟรีทาง LINE</span>
-          </Link>
+          {IS_PORTFOLIO_MODE ? (
+            <Link
+              href="/client?code=TF-DEMO01"
+              onClick={() => setMobileOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 w-full bg-[var(--ink)] text-white font-semibold py-2.5 rounded-lg text-sm transition"
+            >
+              <span>ทดลองเช็คสถานะออเดอร์ (Demo)</span>
+            </Link>
+          ) : (
+            <Link
+              href="/contact"
+              onClick={() => setMobileOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 w-full bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold py-2.5 rounded-lg text-sm transition"
+            >
+              <LineIcon className="w-4 h-4" />
+              <span>ส่งบรีฟประเมินราคาทาง LINE</span>
+            </Link>
+          )}
         </div>
       )}
     </header>

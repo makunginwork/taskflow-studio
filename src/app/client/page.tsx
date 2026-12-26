@@ -295,6 +295,24 @@ function ClientOrderTrackerInner() {
           </button>
         </form>
 
+        {/* 1-Click Demo Order Codes for Portfolio / Recruiter Walkthrough */}
+        <div className="pt-1 border-t border-[var(--rule)] flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--ink-muted)]">
+          <span>ทดลองรหัสสาธิต:</span>
+          {["TF-DEMO01", "TF-DEMO02", "TF-DEMO03"].map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => {
+                setSearchQuery(code);
+                void performLookup(code);
+              }}
+              className="font-ledger px-2.5 py-1 rounded-md border border-[var(--rule-strong)] bg-[var(--paper)] hover:bg-[var(--paper-subtle)] text-[var(--ink)] font-semibold transition cursor-pointer"
+            >
+              {code}
+            </button>
+          ))}
+        </div>
+
         <div className="flex items-center justify-center gap-2 text-xs text-[var(--ink-faint)]">
           <ShieldCheckIcon className="w-3.5 h-3.5 shrink-0" />
           <span>แสดงผลเฉพาะเจ้าของรหัสงานหรือเบอร์โทรศัพท์เท่านั้น</span>

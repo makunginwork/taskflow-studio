@@ -5,6 +5,7 @@ import {
   formatCategoryName,
   formatPortfolioTitle,
   formatReviewDisplay,
+  sanitizeDisplayText,
 } from "../src/lib/brand.ts";
 
 describe("BRAND & Display Sanitizers (Exhaustive)", () => {
@@ -27,7 +28,7 @@ describe("BRAND & Display Sanitizers (Exhaustive)", () => {
       presentation: "ออกแบบสไลด์ Canva & PowerPoint",
       engineering: "โมเดลคำนวณและวิศวกรรม",
       law: "สรุปกฎหมายธุรกิจและการบัญชี",
-      assignments: "วิเคราะห์โจทย์และสรุปข้อมูลเฉพาะทาง",
+      assignments: "สรุปข้อมูลธุรกิจและคู่มือปฏิบัติงาน (SOP)",
     };
 
     for (const [slug, label] of Object.entries(expected)) {
@@ -40,10 +41,14 @@ describe("BRAND & Display Sanitizers (Exhaustive)", () => {
     assert.equal(formatCategoryName("", "ทั่วไป"), "ทั่วไป");
   });
 
-  it("strips leading bracketed codes from portfolio titles cleanly", () => {
+  it("strips leading bracketed codes and fixes typos in portfolio titles cleanly", () => {
     assert.equal(
       formatPortfolioTitle("[10203105] การบัญชีการเงิน"),
-      "รายงานวิเคราะห์งบการเงินและอัตราส่วนทางการเงิน (ข้อมูล ก.ล.ต.)"
+      "แดชบอร์ดสรุปงบการเงินและดัชนีชี้วัด KPI สำหรับธุรกิจ SME"
+    );
+    assert.equal(
+      sanitizeDisplayText("วิเคราห์ข้อมูลธุรกิจ"),
+      "วิเคราะห์ข้อมูลธุรกิจ"
     );
     assert.equal(
       formatPortfolioTitle("[FIN-201] โมเดลกระแสเงินสด 5 ปี"),

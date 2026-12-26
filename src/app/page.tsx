@@ -2,6 +2,7 @@ import Link from "next/link";
 import prisma from "@/lib/db";
 import {
   BRAND,
+  IS_PORTFOLIO_MODE,
   formatCategoryName,
   formatPortfolioTitle,
   formatReviewDisplay,
@@ -177,27 +178,48 @@ export default async function HomePage() {
       <section className="bg-[var(--sheet)] border-b border-[var(--rule)] py-16 sm:py-24 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[var(--ink)] leading-[1.22]">
-            จัดทำเอกสารธุรกิจ โมเดล Excel การเงิน
-            <br className="hidden sm:block" /> วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ
+            {IS_PORTFOLIO_MODE ? (
+              <>
+                TaskFlow Studio — Order Tracking
+                <br className="hidden sm:block" /> &amp; Admin Operations Platform
+              </>
+            ) : (
+              <>
+                จัดทำเอกสารธุรกิจ โมเดล Excel การเงิน
+                <br className="hidden sm:block" /> วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ
+              </>
+            )}
           </h1>
 
           <p className="text-base sm:text-lg text-[var(--ink-muted)] max-w-2xl mx-auto leading-relaxed">
-            ส่งรายละเอียดเข้ามาประเมินราคาฟรีก่อนตัดสินใจ ตรวจสูตรคำนวณและจัดรูปเล่มพร้อมใช้งานจริง พร้อมระบบเช็คสถานะงานออนไลน์ตลอด 24 ชม.
+            {IS_PORTFOLIO_MODE
+              ? "ระบบ Full-Stack สำหรับบริหารจัดการคำสั่งซื้อและติดตามสถานะงาน (Next.js 16 • Neon PostgreSQL • Prisma • JWT HttpOnly Cookies) ทดลองค้นหาสถานะออเดอร์ด้วยรหัสสาธิต TF-DEMO01 ได้ทันที"
+              : "ส่งรายละเอียดเข้ามาประเมินราคาฟรีก่อนตัดสินใจ ตรวจสูตรคำนวณและจัดรูปเล่มพร้อมใช้งานจริง พร้อมระบบเช็คสถานะงานออนไลน์ตลอด 24 ชม."}
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href="/contact"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold px-7 py-3.5 rounded-lg text-sm sm:text-base transition shadow-xs"
-            >
-              <LineIcon className="w-5 h-5" />
-              <span>ทัก LINE ประเมินราคาฟรี</span>
-            </Link>
+            {IS_PORTFOLIO_MODE ? (
+              <Link
+                href="/client?code=TF-DEMO01"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[var(--ink)] hover:opacity-90 text-white font-semibold px-7 py-3.5 rounded-lg text-sm sm:text-base transition shadow-xs"
+              >
+                <span>ทดลองระบบติดตามสถานะงาน (TF-DEMO01)</span>
+                <ArrowRightIcon className="w-4 h-4" />
+              </Link>
+            ) : (
+              <Link
+                href="/contact"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[var(--line-brand)] hover:bg-[var(--line-brand-hover)] text-white font-semibold px-7 py-3.5 rounded-lg text-sm sm:text-base transition shadow-xs"
+              >
+                <LineIcon className="w-5 h-5" />
+                <span>ทัก LINE ประเมินราคาฟรี</span>
+              </Link>
+            )}
             <a
               href="#showcase"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[var(--sheet)] hover:bg-[var(--paper-subtle)] text-[var(--ink)] border border-[var(--rule-strong)] font-medium px-6 py-3.5 rounded-lg text-sm sm:text-base transition"
             >
-              <span>ดูตัวอย่างผลงานจริง</span>
+              <span>{IS_PORTFOLIO_MODE ? "ดูตัวอย่างโมดูลและผลงาน" : "ดูตัวอย่างผลงานจริง"}</span>
               <ArrowRightIcon className="w-4 h-4" />
             </a>
           </div>
