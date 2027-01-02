@@ -80,7 +80,7 @@ export async function POST(req: Request) {
       value: token,
       httpOnly: true, // ป้องกันการถูกดึงค่าผ่าน JavaScript (กัน XSS Attack)
       secure: process.env.NODE_ENV === "production", // บังคับใช้ HTTPS ในโหมด Production
-      sameSite: "lax",
+      sameSite: "strict",
       maxAge: 60 * 60 * 24, // 1 วัน
       path: "/",
     });

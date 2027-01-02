@@ -93,4 +93,22 @@ describe("Sliding-Window Rate Limiter (Exhaustive)", () => {
     assert.equal(isRateLimited(ns, key, 1), false);
     assert.equal(consumeRateLimit(ns, key, 1, 30).allowed, true);
   });
+
+  it("blocks boundary bursts across sliding window edges", async () => {
+    const ns = "test-ns-sliding-boundary";
+    const key = "192.0.2.50";
+    resetRateLimit(ns, key);
+
+    // Hit 1 at t=0, Hit 2 at t=45ms within a 90ms window (max 2)
+    assert.equal(consumeRateLimit(ns, key, 2, 90).allowed, true);
+    await new Promise((resolve) => setTimeout(resolve, 45));
+    assert.equal(consumeRateLimit(ns, key, 2, 90).allowed, true);
+    assert.equal(consumeRateLimit(ns, key, 2, 90).allowed, false);
+
+    // Wait 55ms (t=100ms): Hit 1 expired, Hit 2 (t=45ms) is still inside 90ms window
+    await new Promise((resolve) => setTimeout(resolve, 55));
+    assert.equal(consumeRateLimit(ns, key, 2, 90).allowed, true);
+    // Immediate 2nd request at t=100ms must be blocked (Hit 2 + Hit 3 = 2 in last 90ms)
+    assert.equal(consumeRateLimit(ns, key, 2, 90).allowed, false);
+  });
 });

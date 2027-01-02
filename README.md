@@ -1,15 +1,15 @@
-# TaskFlow Studio — Client Service Portfolio & Real-Time Order Tracking Platform
+# TaskFlow Studio — Order Tracking & Admin Panel
 
-[![CI](https://github.com/makunginwork/HomeWorkShop/actions/workflows/ci.yml/badge.svg)](https://github.com/makunginwork/HomeWorkShop/actions/workflows/ci.yml)
+[![CI](https://github.com/makunginwork/taskflow-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/makunginwork/taskflow-studio/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16.3-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
 ![Prisma](https://img.shields.io/badge/Prisma-6.19-2D3748?logo=prisma)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-336791?logo=postgresql)
 
-A production full-stack **Client Service Portfolio, Interactive Brief Builder, and Real-Time Order Queue Tracking Platform** built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Prisma ORM (PostgreSQL)**.
+A full-stack **Order Tracking and Admin Operations Panel** built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Prisma ORM (Neon PostgreSQL)**.
 
-**Live Production Site:** [https://home-work-shop.vercel.app](https://home-work-shop.vercel.app)
+**Live Portfolio Demo:** [https://taskflow-studio-tawny.vercel.app](https://taskflow-studio-tawny.vercel.app) *(try read-only demo codes `TF-DEMO01`, `TF-DEMO02`, `TF-DEMO03`)*
 
 ---
 

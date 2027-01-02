@@ -3,6 +3,7 @@ import prisma from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { verifyAdminToken } from "@/lib/auth";
 import { isSafeExternalUrl, isValidOrderStatus } from "@/lib/validation";
+import { canTransitionOrderStatus, type OrderStatus } from "@/lib/order-transitions";
 
 // PUT /api/admin/orders/[id] — อัปเดตรายละเอียด สถานะ ลิงก์ไฟล์ กำหนดส่ง และข้อมูลลูกค้า
 export async function PUT(
@@ -38,12 +39,44 @@ export async function PUT(
       );
     }
 
+    if (status !== undefined) {
+      const existing = await prisma.order.findUnique({
+        where: { id },
+        select: { status: true },
+      });
+      if (!existing) {
+        return NextResponse.json(
+          { error: "ไม่พบข้อมูลออเดอร์นี้ในระบบ" },
+          { status: 404 },
+        );
+      }
+      const currentStatus = existing.status as OrderStatus;
+      const nextStatus = status as OrderStatus;
+      if (!canTransitionOrderStatus(currentStatus, nextStatus)) {
+        return NextResponse.json(
+          { error: `ไม่สามารถเปลี่ยนสถานะจาก ${currentStatus} เป็น ${nextStatus} ได้` },
+          { status: 409 },
+        );
+      }
+      if (nextStatus !== currentStatus) {
+        const guarded = await prisma.order.updateMany({
+          where: { id, status: currentStatus },
+          data: { status: nextStatus },
+        });
+        if (guarded.count !== 1) {
+          return NextResponse.json(
+            { error: "สถานะออเดอร์ถูกเปลี่ยนแปลงโดยคำขออื่นแล้ว กรุณารีเฟรชและลองใหม่" },
+            { status: 409 },
+          );
+        }
+      }
+    }
+
     const updatedOrder = await prisma.order.update({
       where: { id },
       data: {
         ...(title !== undefined && title.trim() && { title: title.trim() }),
         ...(totalPrice !== undefined && { totalPrice: Number(totalPrice) }),
-        ...(status !== undefined && { status }),
         ...(fileLink !== undefined && { fileLink: fileLink?.trim() || null }),
         ...(dueDate !== undefined && {
           dueDate: dueDate ? new Date(dueDate) : null,

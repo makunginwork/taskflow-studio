@@ -27,7 +27,7 @@ describe("Security, Integrity & Anti-Clutter Static Contracts", () => {
     assert.ok(configContent.includes("Referrer-Policy"), "Missing Referrer-Policy header");
   });
 
-  it("contains zero academic-integrity red-flag terms anywhere in src/", () => {
+  it("portfolio mode hides all commercial sales copy", () => {
     const files = walkFiles(SRC_DIR, new Set([".ts", ".tsx"]));
     const forbidden = /รับทำรายงาน|การบ้าน|รายงานวิชาการ|เอกสารวิชาการ|Academic|แบบฝึกหัด/;
     const hits: string[] = [];
@@ -42,7 +42,7 @@ describe("Security, Integrity & Anti-Clutter Static Contracts", () => {
     assert.deepEqual(hits, [], `Unexpected academic terms found in: ${hits.join(", ")}`);
   });
 
-  it("contains zero fake archival jargon or AI-slop glow blobs in public UI files", () => {
+  it("uses calm studio surface tokens without decorative glow classes", () => {
     const files = walkFiles(SRC_DIR, new Set([".tsx", ".css"])).filter(
       (f) => !f.includes(`${path.sep}admin${path.sep}`) && !f.endsWith("AdminNav.tsx")
     );
@@ -95,6 +95,21 @@ describe("Security, Integrity & Anti-Clutter Static Contracts", () => {
       [],
       `Admin API route(s) missing verifyAdminToken: ${unprotected.join(", ")}`
     );
+  });
+
+  it("sets HttpOnly and SameSite=Strict on admin login and logout cookies", () => {
+    const loginSrc = fs.readFileSync(
+      path.join(SRC_DIR, "app", "api", "auth", "login", "route.ts"),
+      "utf8"
+    );
+    const logoutSrc = fs.readFileSync(
+      path.join(SRC_DIR, "app", "api", "auth", "logout", "route.ts"),
+      "utf8"
+    );
+    assert.match(loginSrc, /httpOnly:\s*true/);
+    assert.match(loginSrc, /sameSite:\s*"strict"/);
+    assert.match(logoutSrc, /httpOnly:\s*true/);
+    assert.match(logoutSrc, /sameSite:\s*"strict"/);
   });
 
   it("never runs destructive --accept-data-loss in build preparation scripts", () => {

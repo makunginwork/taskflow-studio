@@ -23,24 +23,43 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const PORTFOLIO_MODE = process.env.NEXT_PUBLIC_PORTFOLIO_MODE === "true";
+
+const SITE_TITLE = PORTFOLIO_MODE
+  ? "TaskFlow Studio — Order Tracking & Admin Panel (Next.js 16 · PostgreSQL · Prisma)"
+  : `${BRAND.name} | ระบบจัดการงานเอกสารธุรกิจ โมเดล Excel การเงิน วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ`;
+
+const SITE_DESCRIPTION = PORTFOLIO_MODE
+  ? "Portfolio demo: look up job status by order code (try TF-DEMO01). Admin CRUD protected by a jose JWT in an HttpOnly, SameSite=Strict cookie."
+  : "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร งบการเงิน วิเคราะห์ข้อมูลสถิติ SPSS (.sav) และออกแบบสไลด์นำเสนอ ส่งตรงเวลา รักษาความลับข้อมูล 100%";
+
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
   title: {
-    default: `${BRAND.name} | ระบบจัดการงานเอกสารธุรกิจ โมเดล Excel การเงิน วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ`,
+    default: SITE_TITLE,
     template: `%s | ${BRAND.name}`,
   },
-  description:
-    "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร งบการเงิน วิเคราะห์ข้อมูลสถิติ SPSS (.sav) และออกแบบสไลด์นำเสนอ ส่งตรงเวลา รักษาความลับข้อมูล 100%",
-  keywords: [
-    "จัดทำเอกสารธุรกิจ",
-    "โมเดล Excel ผูกสูตร",
-    "วิเคราะห์สถิติ SPSS",
-    "วิเคราะห์งบการเงิน",
-    "แผนธุรกิจและการตลาด",
-    "ออกแบบสไลด์ Canva",
-    BRAND.name,
-    BRAND.slug,
-  ],
+  description: SITE_DESCRIPTION,
+  keywords: PORTFOLIO_MODE
+    ? [
+        "Next.js 16",
+        "TypeScript",
+        "Prisma",
+        "PostgreSQL",
+        "Order Tracking",
+        "Admin CRUD",
+        BRAND.name,
+      ]
+    : [
+        "จัดทำเอกสารธุรกิจ",
+        "โมเดล Excel ผูกสูตร",
+        "วิเคราะห์สถิติ SPSS",
+        "วิเคราะห์งบการเงิน",
+        "แผนธุรกิจและการตลาด",
+        "ออกแบบสไลด์ Canva",
+        BRAND.name,
+        BRAND.slug,
+      ],
   alternates: {
     canonical: "/",
   },
@@ -49,15 +68,13 @@ export const metadata: Metadata = {
     locale: "th_TH",
     url: BRAND.siteUrl,
     siteName: BRAND.name,
-    title: `${BRAND.name} | ระบบจัดการงานเอกสารธุรกิจ โมเดล Excel การเงิน วิเคราะห์สถิติ SPSS และสไลด์นำเสนอ`,
-    description:
-      "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร งบการเงิน วิเคราะห์ข้อมูลสถิติ SPSS และออกแบบสไลด์นำเสนอ ส่งตรงเวลา ปลอดภัย เป็นความลับ 100%",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND.name} | ระบบจัดการงานเอกสารธุรกิจ โมเดล Excel การเงิน วิเคราะห์สถิติ SPSS`,
-    description:
-      "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร งบการเงิน วิเคราะห์ข้อมูลสถิติ SPSS และออกแบบสไลด์นำเสนอ ส่งตรงเวลา ปลอดภัย 100%",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -65,22 +82,31 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: BRAND.name,
-  url: BRAND.siteUrl,
-  description:
-    "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร การบัญชีและการเงิน วิเคราะห์ข้อมูลสถิติ SPSS แผนธุรกิจ และออกแบบสไลด์นำเสนอ",
-  areaServed: "TH",
-  availableLanguage: ["Thai", "English"],
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "customer service",
-    url: `${BRAND.siteUrl}/contact`,
-    availableLanguage: ["Thai"],
-  },
-};
+const jsonLd = PORTFOLIO_MODE
+  ? {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: BRAND.name,
+      url: BRAND.siteUrl,
+      applicationCategory: "BusinessApplication",
+      description: SITE_DESCRIPTION,
+    }
+  : {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      name: BRAND.name,
+      url: BRAND.siteUrl,
+      description:
+        "บริการจัดทำเอกสารธุรกิจและจัดรูปเล่มมาตรฐาน โมเดล Excel ผูกสูตร การบัญชีและการเงิน วิเคราะห์ข้อมูลสถิติ SPSS แผนธุรกิจ และออกแบบสไลด์นำเสนอ",
+      areaServed: "TH",
+      availableLanguage: ["Thai", "English"],
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        url: `${BRAND.siteUrl}/contact`,
+        availableLanguage: ["Thai"],
+      },
+    };
 
 export default function RootLayout({
   children,

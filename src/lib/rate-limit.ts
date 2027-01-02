@@ -1,14 +1,14 @@
-interface RateLimitBucket {
-  count: number;
-  resetAt: number;
+interface SlidingWindowEntry {
+  timestamps: number[];
+  windowMs: number;
 }
 
-const stores = new Map<string, Map<string, RateLimitBucket>>();
+const stores = new Map<string, Map<string, SlidingWindowEntry>>();
 
-function getStore(namespace: string): Map<string, RateLimitBucket> {
+function getStore(namespace: string): Map<string, SlidingWindowEntry> {
   let store = stores.get(namespace);
   if (!store) {
-    store = new Map<string, RateLimitBucket>();
+    store = new Map<string, SlidingWindowEntry>();
     stores.set(namespace, store);
   }
   return store;
@@ -29,7 +29,7 @@ export interface RateLimitResult {
 }
 
 /**
- * ตรวจสอบและนับจำนวนคำขอต่อ IP ภายในหน้าต่างเวลาที่กำหนด
+ * Per-IP sliding-window log rate limiter (in-memory per runtime instance).
  */
 export function consumeRateLimit(
   namespace: string,
@@ -39,42 +39,44 @@ export function consumeRateLimit(
 ): RateLimitResult {
   const store = getStore(namespace);
   const now = Date.now();
+  const cutoff = now - windowMs;
 
-  // เก็บกวาดรายการหมดอายุเป็นระยะเพื่อป้องกัน Memory โตไม่จำกัด
   if (store.size > 2000) {
-    for (const [k, v] of store.entries()) {
-      if (now > v.resetAt) store.delete(k);
+    for (const [k, entry] of store.entries()) {
+      const active = entry.timestamps.filter((ts) => ts > now - entry.windowMs);
+      if (active.length === 0) {
+        store.delete(k);
+      } else {
+        entry.timestamps = active;
+      }
     }
   }
 
-  const record = store.get(key);
-  if (!record || now > record.resetAt) {
-    store.set(key, { count: 1, resetAt: now + windowMs });
-    return {
-      allowed: true,
-      remaining: Math.max(0, maxRequests - 1),
-      retryAfterSec: Math.ceil(windowMs / 1000),
-    };
-  }
+  const existing = store.get(key);
+  const hits = (existing?.timestamps ?? []).filter((ts) => ts > cutoff);
 
-  if (record.count >= maxRequests) {
+  if (hits.length >= maxRequests) {
+    store.set(key, { timestamps: hits, windowMs });
+    const oldest = hits[0] ?? now;
     return {
       allowed: false,
       remaining: 0,
-      retryAfterSec: Math.max(1, Math.ceil((record.resetAt - now) / 1000)),
+      retryAfterSec: Math.max(1, Math.ceil((oldest + windowMs - now) / 1000)),
     };
   }
 
-  record.count += 1;
+  hits.push(now);
+  store.set(key, { timestamps: hits, windowMs });
+
   return {
     allowed: true,
-    remaining: Math.max(0, maxRequests - record.count),
-    retryAfterSec: Math.max(1, Math.ceil((record.resetAt - now) / 1000)),
+    remaining: Math.max(0, maxRequests - hits.length),
+    retryAfterSec: Math.max(1, Math.ceil(windowMs / 1000)),
   };
 }
 
 /**
- * ตรวจเช็คสถานะ Rate Limit โดยยังไม่เพิ่มตัวนับ (เหมาะสำหรับหน้า Login ที่นับเฉพาะตอนใส่รหัสผิด)
+ * Passive sliding-window check without incrementing the hit log.
  */
 export function isRateLimited(
   namespace: string,
@@ -82,14 +84,17 @@ export function isRateLimited(
   maxRequests: number
 ): boolean {
   const store = getStore(namespace);
+  const entry = store.get(key);
+  if (!entry) return false;
+
   const now = Date.now();
-  const record = store.get(key);
-  if (!record) return false;
-  if (now > record.resetAt) {
+  const active = entry.timestamps.filter((ts) => ts > now - entry.windowMs);
+  if (active.length === 0) {
     store.delete(key);
     return false;
   }
-  return record.count >= maxRequests;
+  entry.timestamps = active;
+  return active.length >= maxRequests;
 }
 
 export function resetRateLimit(namespace: string, key: string): void {
